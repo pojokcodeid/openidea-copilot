@@ -1,0 +1,4 @@
+/target
+*.oiplugin
+plugins/copilot/dist/*.wasm
+.DS_Store

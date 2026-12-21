@@ -1,0 +1,120 @@
+id = "pojokcodeid.copilot"
+name = "Copilot Suggestions"
+version = "0.1.1"
+description = "GitHub Copilot-style ghost text suggestions as you type, with three backends you can switch between: GitHub Copilot (sign in with a device code, no language server to install), any OpenAI-compatible endpoint (OpenAI, DeepSeek, OpenRouter, LM Studio) and a local Ollama server."
+authors = ["pojokcodeid"]
+homepage = "https://github.com/pojokcodeid/openidea-copilot"
+license = "MIT"
+change-notes = "0.1.1 — Model selection rewritten: models ranked for code (search/agentic/embedding models last, reasoning models down), refused models skipped and the remembered model re-chosen when the ranking changes; <final_answer> and other wrappers stripped from suggestions; status bar shows Copilot off with a one-time notice; Show Status reports Last step. 0.1.0 — Initial release: inline ghost text from GitHub Copilot (device-code sign-in, automatic session refresh), OpenAI-compatible endpoints and Ollama; backend, endpoint, model and suggestion settings; enable/disable, set backend/endpoint/model and sign-in/sign-out commands with a status bar item."
+categories = ["ai"]
+engines.openidea = "^1.21"
+wasm = "dist/plugin.wasm"
+activation = ["on-command:*"]
+
+[capabilities]
+required = ["storage"]
+optional = [
+    "secrets",
+    "clipboard",
+    "net:github.com",
+    "net:api.github.com",
+    "net:*.githubcopilot.com",
+    "net:api.openai.com",
+    "net:api.deepseek.com",
+    "net:openrouter.ai",
+    "net:localhost",
+    "net:127.0.0.1",
+    "net:ask",
+]
+
+[capabilities.reasons]
+"storage" = "Remembers the chosen backend, endpoint, model and sign-in state between sessions."
+"secrets" = "Keeps the GitHub and Copilot tokens and your API key in the system keychain; the plugin never reads them back, the IDE injects them into its own requests."
+"clipboard" = "Copies the GitHub device code to the clipboard when you sign in, so you can paste it in the browser."
+"net:github.com" = "Sign in with a GitHub device code (github.com/login/device)."
+"net:api.github.com" = "Exchanges the GitHub token for a short-lived Copilot session token."
+"net:*.githubcopilot.com" = "Sends the code around your caret to the Copilot inference API (api.individual, api.business and api.enterprise hosts)."
+"net:api.openai.com" = "Chat or completion requests when the OpenAI backend is selected."
+"net:api.deepseek.com" = "Requests when the DeepSeek endpoint is selected."
+"net:openrouter.ai" = "Requests when the OpenRouter endpoint is selected."
+"net:localhost" = "The local Ollama server at http://localhost:11434."
+"net:127.0.0.1" = "A local server reached by IP address instead of a name (Ollama, LM Studio)."
+"net:ask" = "Lets the IDE ask before the first request to a custom endpoint you type yourself."
+
+[contributes.settings]
+title = "Copilot Suggestions"
+
+[[contributes.settings.pages]]
+id = "general"
+title = "Suggestions"
+schema = "settings/general.schema.json"
+actions = [
+    { title = "Sign In to GitHub Copilot", command = "sign-in" },
+    { title = "Show Status", command = "status" },
+]
+
+[[contributes.providers]]
+kinds = ["inline-completion"]
+languages = ["*"]
+
+[[contributes.secrets]]
+name = "api-key"
+label = "API key"
+description = "Used only by the OpenAI-compatible backend; sent to the endpoint you configured and nowhere else."
+
+[[contributes.secrets]]
+name = "copilot-github-token"
+label = "GitHub token (Copilot sign-in)"
+description = "Filled in by Copilot: Sign In to GitHub. Used only to obtain a Copilot session from api.github.com."
+
+[[contributes.secrets]]
+name = "copilot-session-token"
+label = "Copilot session token"
+description = "Filled in automatically after sign-in and sent only to *.githubcopilot.com hosts."
+
+[[contributes.commands]]
+id = "sign-in"
+title = "Copilot: Sign In to GitHub"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "sign-out"
+title = "Copilot: Sign Out"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "toggle"
+title = "Copilot: Enable / Disable Suggestions"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "set-backend"
+title = "Copilot: Choose Backend"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "set-endpoint"
+title = "Copilot: Set Endpoint URL"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "set-model"
+title = "Copilot: Set Model"
+category = "Copilot"
+
+[[contributes.commands]]
+id = "status"
+title = "Copilot: Show Status"
+category = "Copilot"
+
+[[contributes.menus]]
+menu = "tools"
+command = "sign-in"
+
+[[contributes.statusBar]]
+id = "copilot-status"
+text = "Copilot"
+tooltip = "Show Copilot Suggestions status"
+command = "status"
+align = "right"
+priority = 180

@@ -1,0 +1,69 @@
+{
+  "properties": {
+    "backend": {
+      "type": "string",
+      "title": "Backend",
+      "description": "Where suggestions come from. GitHub Copilot needs Copilot: Sign In to GitHub; the OpenAI-compatible backend needs an API key; Ollama runs on this machine.",
+      "enum": ["copilot", "openai", "ollama"],
+      "default": "copilot",
+      "group": "Backend"
+    },
+    "endpoint": {
+      "type": "string",
+      "title": "Endpoint URL",
+      "description": "Base URL of the OpenAI-compatible or Ollama server, without a trailing slash (e.g. https://api.openai.com/v1, https://openrouter.ai/api/v1, http://localhost:11434). Leave empty for the backend's default. Ignored by the GitHub Copilot backend, which uses the endpoint GitHub hands out at sign-in. You can also set it with Copilot: Set Endpoint URL.",
+      "default": "",
+      "group": "Backend"
+    },
+    "model": {
+      "type": "string",
+      "title": "Model",
+      "description": "Model id sent to the backend (e.g. gpt-4o-mini, deepseek-chat, qwen2.5-coder:7b). Leave empty to use the backend's default: the first model GitHub lists after sign-in, gpt-4o-mini for OpenAI-compatible chat, or the local Ollama model. You can also set it with Copilot: Set Model.",
+      "default": "",
+      "group": "Backend"
+    },
+    "requestStyle": {
+      "type": "string",
+      "title": "Request style",
+      "description": "chat asks a chat model to continue the code; completions sends a plain fill-in-the-middle prompt with a suffix, which is what local code models are trained for. Auto picks completions for Ollama and chat everywhere else.",
+      "enum": ["auto", "chat", "completions"],
+      "default": "auto",
+      "group": "Backend"
+    },
+    "enabled": {
+      "type": "boolean",
+      "title": "Enable suggestions",
+      "description": "Show ghost text as you type. Copilot: Enable / Disable Suggestions toggles this too.",
+      "default": true,
+      "group": "Suggestions"
+    },
+    "minChars": {
+      "type": "integer",
+      "title": "Minimum characters",
+      "description": "Type at least this many characters of the current word before a suggestion is requested. The first character after a trigger (= ( , : { [ . > - + * / & | ! ?) counts as one too.",
+      "default": 2,
+      "group": "Suggestions"
+    },
+    "prefixChars": {
+      "type": "integer",
+      "title": "Context before the caret",
+      "description": "Maximum number of characters sent from before the caret.",
+      "default": 3000,
+      "group": "Suggestions"
+    },
+    "suffixChars": {
+      "type": "integer",
+      "title": "Context after the caret",
+      "description": "Maximum number of characters sent from after the caret, so the model can close brackets and continue the structure.",
+      "default": 1000,
+      "group": "Suggestions"
+    },
+    "disabledLanguages": {
+      "type": "string",
+      "title": "Disabled languages",
+      "description": "Comma-separated language ids that never get suggestions (e.g. markdown, json). Leave empty for all languages.",
+      "default": "",
+      "group": "Suggestions"
+    }
+  }
+}
